@@ -13,6 +13,7 @@ GitHub: Settings → Pages → Deploy from a branch → `main` → `/` (root) �
 - The list opens in date order. Same-night items share a date heading. Items with no fixed date follow, grouped by category. **Sort** switches back to category order. Category chips and the status menu filter the list.
 - Mark each item **Yes, as is**, **Yes, with feedback**, or **No**. Tap the active choice again to clear it.
 - Check the dates that should go on the roll. A note is optional on every choice. **Yes, with feedback** opens the box.
+- An item with 3 or more dates can be marked **Wildcard**. The date is picked later. Any dates already checked stay saved and are left out of the log until Wildcard is turned off. **Wildcards** shows only those items. Yes items marked Wildcard are listed under `Wildcard dates` in the export.
 - The tally adds `cost_low` for yes items (as-is and with feedback) and compares it with $800. A null `cost_low` is counted as no price. `price_basis` of `estimate` is a ballpark and is labeled as such.
 - **Export log** copies a plain-text log, downloads `.txt`, or downloads JSON. **Import JSON** replaces this browser’s saved decisions with a file from another device.
 - **Reset all decisions** clears this browser after a confirm. It does not change the item files.

@@ -406,6 +406,36 @@ a.jump {
   flex: none;
 }
 
+.wildcard-toggle { font-weight: 650; }
+
+.dates.held {
+  opacity: 0.4;
+}
+
+.tag.wildcard {
+  background: #e7eef6;
+  color: #243f68;
+}
+
+.extra-filters { margin-top: 8px; }
+
+#wildcard-filter {
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid #cfcbc2;
+  background: #fff;
+  color: var(--ink);
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 650;
+}
+
+#wildcard-filter[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 a.out {
   display: inline-flex;
   align-items: center;
