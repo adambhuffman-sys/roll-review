@@ -10,6 +10,7 @@ GitHub: Settings → Pages → Deploy from a branch → `main` → `/` (root) �
 
 ## Use
 
+- The list opens in date order. Same-night items share a date heading. Items with no fixed date follow, grouped by category. **Sort** switches back to category order. Category chips and the status menu filter the list.
 - Mark each item **Yes, as is**, **Yes, with feedback**, or **No**. Tap the active choice again to clear it.
 - Check the dates that should go on the roll. A note is optional on every choice. **Yes, with feedback** opens the box.
 - The tally adds `cost_low` for yes items (as-is and with feedback) and compares it with $800. A null `cost_low` is counted as no price. `price_basis` of `estimate` is a ballpark and is labeled as such.
