@@ -1,0 +1,52 @@
+[
+  {
+    "title": "Henry B. Plant Museum Victorian Christmas Stroll",
+    "reason": "Runs Nov 27-Dec 31 and is closed Dec 23-25, so the only open days left in the window are Dec 26-31, which Morgan's visit blocks.",
+    "url": "https://www.plantmuseum.com/exhibits/current-exhibits/45th-annual-victorian-christmas-stroll"
+  },
+  {
+    "title": "Latin dance class + salsa party, Tampa Riverwalk (Bailar/RELPro)",
+    "reason": "Next date is Sat Dec 26 6-8 PM (Morgan visiting). After that the next listed date is Feb 27, 2027, outside the window.",
+    "url": "https://getbailar.com/series/latin-dance-class-salsa-party-on-the-tampa-riverwalk-tampa-fl"
+  },
+  {
+    "title": "Cirque Alice at Ruth Eckerd Hall",
+    "reason": "Some listings say 'Jan 8-Mar 8, 2027' but Ruth Eckerd's page shows only Mar 8, 2027; the Jan 8 date is the tour's opening in New Haven, CT. Nothing in the window.",
+    "url": "https://www.rutheckerdhall.com/events/detail/cirque-alice"
+  },
+  {
+    "title": "World Ballet Company: Cinderella, Mahaffey Theater",
+    "reason": "Sun Jan 3, 4 PM is inside the Bills-in-Miami block (Jan 2-4).",
+    "url": "https://www.stpetersburgtheater.com/shows/mahaffey-theater/world-ballet-company-cinderella"
+  },
+  {
+    "title": "Swing Dance Night at The Dance Factory (Westshore Mall)",
+    "reason": "Sat Jan 3, 7-11 PM is inside the Jan 2-4 Miami/auditions block.",
+    "url": "https://events.humanitix.com/swing-dance-night-the-dance-factory"
+  },
+  {
+    "title": "Swingin' the New Year (Tampa Bay Dancing Meetup)",
+    "reason": "Thu Dec 31, 7:30 PM is blocked by Morgan's visit and Diana's birthday.",
+    "url": "https://www.meetup.com/tampa-bay-dancing/events/317693421/"
+  },
+  {
+    "title": "Shen Yun at the Mahaffey, Jan 29-31",
+    "reason": "Jan 30 (Gasparilla float) and Jan 31 (Chloe's bday) are blocked; Jan 29 is open but this is across the bay and not an obvious fit, so it was left out.",
+    "url": "https://en-us.shenyun.com/stpetersburg/duke-energy-center-for-the-arts-%E2%80%93-mahaffey-theater"
+  },
+  {
+    "title": "Tampa Theatre holiday screenings Dec 26 (Narnia), Dec 27 (Frozen sensory-friendly), Jan 3 (Sing-Along)",
+    "reason": "All fall on blocked dates (Dec 26-31, Jan 2-4).",
+    "url": "https://tampatheatre.org/"
+  },
+  {
+    "title": "Side Splitters: Luis J. Gomez, Sat Jan 2",
+    "reason": "Inside the Jan 2-4 block. Other January shows are covered by the flexible comedy item.",
+    "url": "https://sidesplitterscomedytampa.punchup.live/calendar"
+  },
+  {
+    "title": "Florida Snow Ball contra weekend, Jan 22-24",
+    "reason": "Not a calendar conflict (Jan 23 11 AM-1 PM friends event aside); left out because the weekend ticket price and venue weren't confirmed.",
+    "url": "https://tampabaycontra.com/"
+  }
+]
