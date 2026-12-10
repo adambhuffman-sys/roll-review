@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f3f2ee">
+  <meta name="color-scheme" content="light">
+  <title>Roll review</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#list">Skip to items</a>
+  <header class="top">
+    <div class="wrap">
+      <div class="title-row">
+        <h1>Roll review</h1>
+        <p id="progress">0 of 0 reviewed</p>
+      </div>
+      <p id="budget">$0 of $800</p>
+      <div id="meter" class="meter" role="progressbar" aria-label="Reviewed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <span id="meter-bar"></span>
+      </div>
+      <div class="filters">
+        <label>Category
+          <select id="category"></select>
+        </label>
+        <label>Status
+          <select id="status"></select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="cal-heading">
+      <div class="panel-head">
+        <h2 id="cal-heading">Calendar</h2>
+        <p id="cal-count" class="quiet"></p>
+      </div>
+      <div id="calendar" class="cal-scroll" tabindex="0"></div>
+    </section>
+
+    <details class="leftout" id="leftout">
+      <summary><span id="leftout-label">Left out</span></summary>
+      <ul id="dropped"></ul>
+    </details>
+
+    <p id="shown" class="quiet"></p>
+    <div id="list">
+      <p class="quiet">Loading.</p>
+    </div>
+
+    <p class="reset-row">
+      <button type="button" id="reset" class="textish" disabled>Reset all decisions</button>
+    </p>
+    <p id="status" class="status" role="status"></p>
+  </main>
+
+  <div class="dock">
+    <div class="wrap">
+      <button type="button" id="export-open" disabled>Export log</button>
+    </div>
+  </div>
+
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <h2 id="export-title">Export log</h2>
+    <p id="export-summary"></p>
+    <div class="dialog-actions">
+      <button type="button" id="copy-log">Copy to clipboard</button>
+      <button type="button" id="download-txt">Download (.txt)</button>
+      <button type="button" id="download-json">Download JSON</button>
+      <button type="button" id="import-open">Import JSON</button>
+    </div>
+    <label class="note-field">Log
+      <textarea id="log" readonly rows="10"></textarea>
+    </label>
+    <p id="dialog-status" class="status" role="status"></p>
+    <button type="button" id="export-close" class="textish">Close</button>
+  </dialog>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+
+  <noscript>This page needs JavaScript to load the list and save decisions.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>

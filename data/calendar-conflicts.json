@@ -1,0 +1,191 @@
+[
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Bills in Miami",
+  "start": "2027-01-02",
+  "end": "2027-01-05",
+  "all_day": true,
+  "location": "Hard Rock Stadium, 347 Don Shula Dr Suite 102, Miami Gardens, FL 33056, USA",
+  "transparency": "transparent"
+ },
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Oregon Trail Auditons",
+  "start": "2027-01-02T15:30:00-05:00",
+  "end": "2027-01-02T18:30:00-05:00",
+  "all_day": false,
+  "location": "Spitfire Comedy House, 1920 1st Ave S, St. Petersburg, FL 33712, USA",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Oregon Trail Auditons",
+  "start": "2027-01-03T11:00:00-05:00",
+  "end": "2027-01-03T14:00:00-05:00",
+  "all_day": false,
+  "location": "Spitfire Comedy House, 1920 1st Ave S, St. Petersburg, FL 33712, USA",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Jake's Birthday",
+  "start": "2027-01-04",
+  "end": "2027-01-05",
+  "all_day": true,
+  "location": null,
+  "transparency": "transparent"
+ },
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Oregon Trail Rehearsal",
+  "start": "2027-01-11T18:00:00-05:00",
+  "end": "2027-01-11T19:00:00-05:00",
+  "all_day": false,
+  "location": "Spitfire Comedy House",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Oregon Trail Rehearsal",
+  "start": "2027-01-18T18:00:00-05:00",
+  "end": "2027-01-18T19:00:00-05:00",
+  "all_day": false,
+  "location": "Spitfire Comedy House",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Oregon Trail Rehearsal",
+  "start": "2027-01-25T18:00:00-05:00",
+  "end": "2027-01-25T19:00:00-05:00",
+  "all_day": false,
+  "location": "Spitfire Comedy House",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "adambhuffman@gmail.com",
+  "title": "Gasparilla Float!!",
+  "start": "2027-01-30T09:00:00-05:00",
+  "end": "2027-01-30T18:00:00-05:00",
+  "all_day": false,
+  "location": null,
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "samantha.moullet@gmail.com",
+  "title": "Morgan Visiting",
+  "start": "2026-12-26",
+  "end": "2027-01-01",
+  "all_day": true,
+  "location": null,
+  "transparency": "transparent"
+ },
+ {
+  "calendar": "samantha.moullet@gmail.com",
+  "title": "Diana bday",
+  "start": "2026-12-31",
+  "end": "2027-01-01",
+  "all_day": true,
+  "location": null,
+  "transparency": "transparent"
+ },
+ {
+  "calendar": "samantha.moullet@gmail.com",
+  "title": "Derm annual",
+  "start": "2027-01-11T13:15:00-05:00",
+  "end": "2027-01-11T14:30:00-05:00",
+  "all_day": false,
+  "location": null,
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "samantha.moullet@gmail.com",
+  "title": "FWLG Membership Committee Meeting",
+  "start": "2027-01-14T10:00:00-05:00",
+  "end": "2027-01-14T10:30:00-05:00",
+  "all_day": false,
+  "location": "Microsoft Teams Meeting",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "samantha.moullet@gmail.com",
+  "title": "Belleair Commission Meeting",
+  "start": "2027-01-19T17:30:00-05:00",
+  "end": "2027-01-19T18:30:00-05:00",
+  "all_day": false,
+  "location": "belleair town hall",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "samantha.moullet@gmail.com",
+  "title": "Chloe's bday",
+  "start": "2027-01-31",
+  "end": "2027-02-01",
+  "all_day": true,
+  "location": null,
+  "transparency": "transparent"
+ },
+ {
+  "calendar": "Family",
+  "title": "Hailie\u2019s bday",
+  "start": "2026-12-27",
+  "end": "2026-12-28",
+  "all_day": true,
+  "location": null,
+  "transparency": "transparent"
+ },
+ {
+  "calendar": "Family",
+  "title": "Buffalo Bills at Miami Dolphins",
+  "start": "2027-01-03T13:00:00-05:00",
+  "end": "2027-01-03T16:15:00-05:00",
+  "all_day": false,
+  "location": "Hard Rock Stadium, Miami Gardens, FL",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "Family",
+  "title": "Fleas!",
+  "start": "2027-01-03T19:00:00-05:00",
+  "end": "2027-01-03T19:30:00-05:00",
+  "all_day": false,
+  "location": null,
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "Family",
+  "title": "Buffalo Bills vs New York Jets (Time/Date TBD)",
+  "start": "2027-01-10",
+  "end": "2027-01-11",
+  "all_day": true,
+  "location": "Highmark Stadium, Orchard Park, NY",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "Family",
+  "title": "Group Friends Event",
+  "start": "2027-01-23T11:00:00-05:00",
+  "end": "2027-01-23T13:00:00-05:00",
+  "all_day": false,
+  "location": "Wild Rover Brewing Company, 13921 Lynmar Blvd, Tampa, FL 33626, USA",
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "Family",
+  "title": "JOIN Pinellas Kick Off",
+  "start": "2027-01-26T16:00:00-05:00",
+  "end": "2027-01-26T18:00:00-05:00",
+  "all_day": false,
+  "location": null,
+  "transparency": "opaque"
+ },
+ {
+  "calendar": "Family",
+  "title": "Gasparilla Float!!",
+  "start": "2027-01-30T09:00:00-05:00",
+  "end": "2027-01-30T18:00:00-05:00",
+  "all_day": false,
+  "location": null,
+  "transparency": "opaque"
+ }
+]
