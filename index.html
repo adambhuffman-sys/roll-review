@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light">
   <title>Roll review</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1c'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <a class="skip" href="#list">Skip to items</a>
@@ -22,14 +22,17 @@
       <div id="meter" class="meter" role="progressbar" aria-label="Reviewed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
         <span id="meter-bar"></span>
       </div>
-      <div class="filters">
-        <label>Category
-          <select id="category"></select>
-        </label>
-        <label>Status
-          <select id="status"></select>
-        </label>
+      <div class="sort-row">
+        <span class="sort-label" id="sort-label">Sort</span>
+        <div class="sort" role="group" aria-labelledby="sort-label">
+          <button type="button" id="sort-date" aria-pressed="true">By date</button>
+          <button type="button" id="sort-category" aria-pressed="false">By category</button>
+        </div>
       </div>
+      <div id="chips" class="chips" role="group" aria-label="Category"></div>
+      <label class="status-only">Status
+        <select id="status"></select>
+      </label>
     </div>
   </header>
 
@@ -82,6 +85,6 @@
   <input id="import-file" type="file" accept="application/json,.json" hidden>
 
   <noscript>This page needs JavaScript to load the list and save decisions.</noscript>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

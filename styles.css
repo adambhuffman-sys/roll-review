@@ -98,14 +98,91 @@ h3 { margin: 2px 0 8px; font-size: 1.125rem; line-height: 1.3; }
   background: var(--ink);
 }
 
-.filters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.sort-row {
+  display: flex;
+  align-items: center;
   gap: 8px;
   margin-top: 10px;
 }
 
-.filters label,
+.sort-label {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sort {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #cfcbc2;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.sort button {
+  min-height: 44px;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.sort button + button { border-left: 1px solid #cfcbc2; }
+
+.sort button[aria-pressed="true"] {
+  background: #1c1c1c;
+  color: #fff;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  margin-top: 8px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar { display: none; }
+
+.chips button {
+  flex: none;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid #cfcbc2;
+  background: #fff;
+  color: var(--ink);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.chips button[aria-pressed="true"] {
+  background: #1c1c1c;
+  color: #fff;
+  border-color: #1c1c1c;
+}
+
+.status-only {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .note-field {
   display: flex;
   flex-direction: column;
@@ -211,6 +288,50 @@ main.wrap {
 .drop-item p { margin: 4px 0 0; color: var(--muted); }
 
 #shown { margin: 4px 0 10px; font-size: 0.875rem; }
+
+.day-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 18px 0 8px;
+  scroll-margin-top: var(--header);
+}
+
+.day-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.day-row h2 { font-size: 1.05rem; }
+
+.roster, .same {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+a.jump {
+  color: var(--link);
+  font-weight: 650;
+}
+
+.roster a.jump, .same a.jump {
+  display: inline;
+  padding: 2px 0;
+}
+
+.subhead {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card.landed { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .card {
   background: var(--card);

@@ -52,10 +52,75 @@ const STATUS_OPTIONS = [
   ["no", "No"],
 ];
 
+const SHORT_LABEL = {
+  "oddities-bingo": "Oddities Bingo",
+  "mosi-skywatch": "MOSI SkyWatch",
+  "seminole-heights-night-market": "Night Market",
+  "carrollwood-players-schtick": "Mel Brooks revue",
+  "carrollwood-players-prescription-murder": "Prescription: Murder",
+  "contra-dance-jan-9": "Contra dance",
+  "boyd-hill-astronomy-night": "Boyd Hill",
+  "childrens-gasparilla-night-air-invasion": "Gasparilla night show",
+  "chicken-yoga-ybor": "Chicken Yoga",
+  "cultura-marti-maceo": "Cultura",
+  "torpedo-room-swing": "Torpedo Room",
+  "third-thursday-kress": "Kress",
+  "great-gatsby-straz": "Gatsby",
+  "jobsite-much-ado": "Much Ado",
+  "dali-late-thursday": "The Dalí",
+  "tampa-museum-art-thursdays": "Tampa Museum",
+  "ybor-saturday-market": "Ybor Saturday Market",
+  "ybor-day-combo": "Ybor Sunday",
+  "black-flag-fire-flow": "Fire & Flow",
+  "keel-farms-line-dancing": "Keel Farms",
+  "obriens-line-dancing": "O'Brien's",
+  "tango-fundamentals-carrollwood": "Tango fundamentals",
+  "tarpon-epiphany-cross-dive": "Epiphany",
+  "busch-gardens-kanes-promo": "Busch Gardens",
+  "launch-oncall-boarding-pass": "Launch boarding pass",
+  "pixels-on-pathfinder": "Pixels on Pathfinder",
+  "hellas-greek-bakery-tarpon": "Greek bakery",
+  "tarpon-sponge-docks-boat": "Sponge docks",
+  "ybor-portrait-tour": "Ybor portrait tour",
+};
+
+const ALIASES = [
+  ["Carrollwood Players Mel Brooks revue", "carrollwood-players-schtick"],
+  ["Carrollwood Players' Prescription: Murder", "carrollwood-players-prescription-murder"],
+  ["Prescription: Murder", "carrollwood-players-prescription-murder"],
+  ["Seminole Heights Night Market", "seminole-heights-night-market"],
+  ["Carrollwood Players revue", "carrollwood-players-schtick"],
+  ["Gasparilla night show", "childrens-gasparilla-night-air-invasion"],
+  ["Nighttime Air Invasion", "childrens-gasparilla-night-air-invasion"],
+  ["Ybor Saturday Market", "ybor-saturday-market"],
+  ["Kress Third Thursday", "third-thursday-kress"],
+  ["Third Thursday", "third-thursday-kress"],
+  ["MOSI SkyWatch", "mosi-skywatch"],
+  ["Oddities Bingo", "oddities-bingo"],
+  ["Night Market", "seminole-heights-night-market"],
+  ["Chicken Yoga", "chicken-yoga-ybor"],
+  ["Torpedo Room", "torpedo-room-swing"],
+  ["Greek bakery", "hellas-greek-bakery-tarpon"],
+  ["sponge docks", "tarpon-sponge-docks-boat"],
+  ["Ybor Sunday", "ybor-day-combo"],
+  ["Mel Brooks", "carrollwood-players-schtick"],
+  ["Boyd Hill", "boyd-hill-astronomy-night"],
+  ["contra dance", "contra-dance-jan-9"],
+  ["Much Ado", "jobsite-much-ado"],
+  ["SkyWatch", "mosi-skywatch"],
+  ["Epiphany", "tarpon-epiphany-cross-dive"],
+  ["Cultura", "cultura-marti-maceo"],
+  ["Gatsby", "great-gatsby-straz"],
+  ["Kress", "third-thursday-kress"],
+  ["Carrollwood Players", "carrollwood"],
+].sort((a, b) => b[0].length - a[0].length);
+
 let items = [];
 let calendar = [];
 let dropped = [];
 let decisions = {};
+let sortMode = "date";
+let categoryFilter = "";
 const noteOpen = new Set();
 let byId = new Map();
 let indexById = new Map();
@@ -296,11 +361,14 @@ function readStore() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (!raw || raw.v !== 1 || !raw.decisions || typeof raw.decisions !== "object" || Array.isArray(raw.decisions)) {
-      return {};
+      return { decisions: {}, sort: "date" };
     }
-    return raw.decisions;
+    return {
+      decisions: raw.decisions,
+      sort: raw.sort === "category" ? "category" : "date",
+    };
   } catch {
-    return {};
+    return { decisions: {}, sort: "date" };
   }
 }
 
@@ -315,7 +383,7 @@ function hydrate(saved) {
 
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, decisions }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, decisions, sort: sortMode }));
   } catch {
     setStatus("Could not save in this browser.");
   }
@@ -336,11 +404,206 @@ function cardSelector(id) {
   return `article[data-id="${String(id).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"]`;
 }
 
+const DATE_ONE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Dec)\s+(\d{1,2}),\s+(2026|2027)(?:,\s*(\d{1,2}):(\d{2})\s*(AM|PM))?/i;
+
+function parseDay(raw) {
+  const match = String(raw).match(DATE_ONE);
+  if (!match) return null;
+  const month = match[2].toLowerCase() === "dec" ? 12 : 1;
+  const day = Number(match[3]);
+  const year = Number(match[4]);
+  let minutes = null;
+  if (match[5]) {
+    let hour = Number(match[5]);
+    const minute = Number(match[6]);
+    const ap = match[7].toUpperCase();
+    if (ap === "PM" && hour !== 12) hour += 12;
+    if (ap === "AM" && hour === 12) hour = 0;
+    minutes = hour * 60 + minute;
+  }
+  const key = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return { key, year, month, day, minutes };
+}
+
+function annotateItems() {
+  for (const item of items) {
+    item._days = (item.dates || []).map(parseDay).filter(Boolean);
+    item._earliest = item._days.length
+      ? item._days.slice().sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : (a.minutes ?? 9999) - (b.minutes ?? 9999)))[0]
+      : null;
+  }
+}
+
+function timeOn(item, key) {
+  const hits = item._days.filter((day) => day.key === key && day.minutes != null);
+  if (!hits.length) return 9999;
+  return Math.min(...hits.map((day) => day.minutes));
+}
+
+function categoryOrder() {
+  const seen = [];
+  for (const item of items) {
+    if (!seen.includes(item.category)) seen.push(item.category);
+  }
+  return seen;
+}
+
+function shortLabel(item) {
+  return SHORT_LABEL[item.id] || item.title;
+}
+
+function formatMinutes(minutes) {
+  if (minutes == null) return "";
+  let hour = Math.floor(minutes / 60);
+  const minute = minutes % 60;
+  const ap = hour >= 12 ? "PM" : "AM";
+  hour %= 12;
+  if (hour === 0) hour = 12;
+  return `${hour}:${String(minute).padStart(2, "0")} ${ap}`;
+}
+
+function monthDay(day) {
+  return `${day.month === 12 ? "Dec" : "Jan"} ${day.day}`;
+}
+
+function formatDayHeading(day) {
+  const date = new Date(Date.UTC(day.year, day.month - 1, day.day));
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" }).format(date);
+  const month = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short" }).format(date);
+  return `${weekday} ${month} ${day.day}, ${day.year}`;
+}
+
+function isEvening(day) {
+  return day.minutes != null && day.minutes >= 17 * 60;
+}
+
+function sharedDays(a, b) {
+  const pairs = [];
+  for (const left of a._days) {
+    for (const right of b._days) {
+      if (left.key === right.key) pairs.push({ left, right });
+    }
+  }
+  return pairs;
+}
+
+function companionDetail(pairs) {
+  const byKey = new Map();
+  for (const pair of pairs) {
+    if (!byKey.has(pair.right.key)) byKey.set(pair.right.key, pair);
+  }
+  const unique = [...byKey.values()];
+  if (unique.length === 1) {
+    const pair = unique[0];
+    const when = monthDay(pair.right);
+    const clock = formatMinutes(pair.right.minutes);
+    return clock ? `${when}, ${clock}` : when;
+  }
+  return unique.map((pair) => monthDay(pair.right)).join(", ");
+}
+
+function companionsOf(item) {
+  const night = [];
+  const day = [];
+  for (const other of items) {
+    if (other.id === item.id) continue;
+    const pairs = sharedDays(item, other).sort((a, b) => (
+      a.right.key < b.right.key ? -1 : a.right.key > b.right.key ? 1 : (a.right.minutes ?? 9999) - (b.right.minutes ?? 9999)
+    ));
+    if (!pairs.length) continue;
+    const row = {
+      id: other.id,
+      label: shortLabel(other),
+      detail: companionDetail(pairs),
+      sort: `${pairs[0].right.key}-${String(pairs[0].right.minutes ?? 9999).padStart(4, "0")}`,
+    };
+    const anyNight = pairs.some((pair) => isEvening(pair.left) && isEvening(pair.right));
+    (anyNight ? night : day).push(row);
+  }
+  night.sort((a, b) => (a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : a.label.localeCompare(b.label)));
+  day.sort((a, b) => (a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : a.label.localeCompare(b.label)));
+  return { night, day };
+}
+
+function resolveAlias(target, item) {
+  if (target !== "carrollwood") return target;
+  const keys = new Set(item._days.map((day) => day.key));
+  const schtick = byId.get("carrollwood-players-schtick");
+  const murder = byId.get("carrollwood-players-prescription-murder");
+  const hitsSchtick = schtick && schtick._days.some((day) => keys.has(day.key));
+  const hitsMurder = murder && murder._days.some((day) => keys.has(day.key));
+  if (hitsSchtick && !hitsMurder) return schtick.id;
+  if (hitsMurder && !hitsSchtick) return murder.id;
+  return null;
+}
+
+function leftEdge(text, index) {
+  if (index <= 0) return true;
+  return /[^\p{L}\p{N}]/u.test(text[index - 1]);
+}
+
+function rightEdge(text, index) {
+  if (index >= text.length) return true;
+  return /[^\p{L}\p{N}]/u.test(text[index]);
+}
+
+function linkify(item, text) {
+  const parts = [];
+  let index = 0;
+  const source = String(text || "");
+  while (index < source.length) {
+    let best = null;
+    for (const [phrase, target] of ALIASES) {
+      if (source.slice(index, index + phrase.length).toLowerCase() !== phrase.toLowerCase()) continue;
+      if (!leftEdge(source, index) || !rightEdge(source, index + phrase.length)) continue;
+      const id = resolveAlias(target, item);
+      if (!id || id === item.id || !byId.has(id)) continue;
+      if (!best || phrase.length > best.phrase.length) best = { phrase, id };
+    }
+    if (best) {
+      parts.push({ id: best.id, text: source.slice(index, index + best.phrase.length) });
+      index += best.phrase.length;
+    } else {
+      const last = parts[parts.length - 1];
+      if (last && !last.id) last.text += source[index];
+      else parts.push({ text: source[index] });
+      index += 1;
+    }
+  }
+  return parts;
+}
+
+function appendLinkedText(parent, item, text) {
+  for (const part of linkify(item, text)) {
+    if (part.id) {
+      parent.append(el("a", {
+        href: `#item-${part.id}`,
+        class: "jump",
+        "data-jump": part.id,
+        text: part.text,
+      }));
+    } else {
+      parent.append(document.createTextNode(part.text));
+    }
+  }
+}
+
+function companionLine(label, rows) {
+  if (!rows.length) return null;
+  const line = el("p", { class: "same" });
+  line.append(document.createTextNode(`${label} `));
+  rows.forEach((row, index) => {
+    if (index) line.append(document.createTextNode(", "));
+    line.append(el("a", { href: `#item-${row.id}`, class: "jump", "data-jump": row.id, text: row.label }));
+    if (row.detail) line.append(document.createTextNode(` (${row.detail})`));
+  });
+  return line;
+}
+
 function visibleItems() {
-  const category = document.getElementById("category").value;
   const status = document.getElementById("status").value;
   return items.filter((item) => {
-    if (category && item.category !== category) return false;
+    if (categoryFilter && item.category !== categoryFilter) return false;
     const choice = decisionOf(item.id).choice || "";
     if (status === "undecided") return !choice;
     if (status) return choice === status;
@@ -348,16 +611,43 @@ function visibleItems() {
   });
 }
 
-function renderCard(item) {
+function ordered(list) {
+  if (sortMode === "category") {
+    const rank = new Map(categoryOrder().map((name, index) => [name, index]));
+    return list.slice().sort((a, b) => {
+      const category = rank.get(a.category) - rank.get(b.category);
+      if (category) return category;
+      return indexById.get(a.id) - indexById.get(b.id);
+    });
+  }
+  return list.slice().sort((a, b) => {
+    if (a._earliest && !b._earliest) return -1;
+    if (!a._earliest && b._earliest) return 1;
+    if (a._earliest && b._earliest && a._earliest.key !== b._earliest.key) {
+      return a._earliest.key < b._earliest.key ? -1 : 1;
+    }
+    if (a._earliest && b._earliest) {
+      const time = timeOn(a, a._earliest.key) - timeOn(b, b._earliest.key);
+      if (time) return time;
+    }
+    if (!a._earliest && !b._earliest && a.category !== b.category) {
+      const rank = new Map(categoryOrder().map((name, index) => [name, index]));
+      return rank.get(a.category) - rank.get(b.category);
+    }
+    return indexById.get(a.id) - indexById.get(b.id);
+  });
+}
+
+function renderCard(item, place) {
   const decision = decisionOf(item.id);
-  const index = indexById.get(item.id) || 0;
   const card = el("article", {
     class: "card",
+    id: `item-${item.id}`,
     "data-id": item.id,
     "data-state": decision.choice || "",
   });
   const meta = el("p", { class: "meta" });
-  meta.append(el("span", { class: "idx", text: String(index + 1) }));
+  meta.append(el("span", { class: "idx", text: String(place) }));
   meta.append(el("span", { class: "cat", text: categoryLabel(item.category) }));
   if (item.flexible) meta.append(el("span", { class: "tag", text: "Flexible" }));
   if (!item.source_verified) meta.append(el("span", { class: "tag unverified", text: "Unverified" }));
@@ -408,9 +698,16 @@ function renderCard(item) {
   card.append(
     el("p", { class: "k", text: "Roll" }),
     el("p", { class: "body", text: item.roll_format }),
-    el("p", { class: "k", text: "Calendar" }),
-    el("p", { class: "body", text: item.calendar_note })
+    el("p", { class: "k", text: "Calendar" })
   );
+  const note = el("p", { class: "body" });
+  appendLinkedText(note, item, item.calendar_note);
+  card.append(note);
+  const company = companionsOf(item);
+  const nightLine = companionLine("Same night as:", company.night);
+  const dayLine = companionLine("Same day as:", company.day);
+  if (nightLine) card.append(nightLine);
+  if (dayLine) card.append(dayLine);
   if (item.url) {
     card.append(
       el("p", { class: "k", text: "Link" }),
@@ -453,18 +750,90 @@ function detailField(label, text) {
   );
 }
 
+function dayHeading(day, group) {
+  const row = el("div", { class: "day-row", id: `day-${day.key}` });
+  const top = el("div", { class: "day-top" });
+  top.append(el("h2", { text: formatDayHeading(day) }), el("span", { class: "quiet", text: String(group.length) }));
+  row.append(top);
+  if (group.length > 1) {
+    const roster = el("p", { class: "roster" });
+    group.forEach((item, index) => {
+      if (index) roster.append(document.createTextNode(" · "));
+      roster.append(el("a", { href: `#item-${item.id}`, class: "jump", "data-jump": item.id, text: shortLabel(item) }));
+    });
+    row.append(roster);
+  }
+  return row;
+}
+
 function renderList() {
   const list = document.getElementById("list");
   const rows = visibleItems();
+  const place = new Map(ordered(items).map((item, index) => [item.id, index + 1]));
   if (!rows.length) {
     list.replaceChildren(el("p", { class: "quiet", text: "Nothing in this filter." }));
   } else {
     const fragment = document.createDocumentFragment();
-    for (const item of rows) fragment.append(renderCard(item));
+    if (sortMode === "date") appendDateGroups(fragment, rows, place);
+    else appendCategoryGroups(fragment, rows, place);
     list.replaceChildren(fragment);
   }
-  const filtered = Boolean(document.getElementById("category").value || document.getElementById("status").value);
+  const filtered = Boolean(categoryFilter || document.getElementById("status").value);
   document.getElementById("shown").textContent = filtered ? `Showing ${rows.length}` : `${rows.length} items`;
+  syncHeaderOffset();
+}
+
+function appendDateGroups(fragment, rows, place) {
+  const dated = ordered(rows.filter((item) => item._earliest));
+  const undated = ordered(rows.filter((item) => !item._earliest));
+  let key = "";
+  let bucket = [];
+  const flush = () => {
+    if (!bucket.length) return;
+    fragment.append(dayHeading(bucket[0]._earliest, bucket));
+    for (const item of bucket) fragment.append(renderCard(item, place.get(item.id)));
+    bucket = [];
+  };
+  for (const item of dated) {
+    if (item._earliest.key !== key) {
+      flush();
+      key = item._earliest.key;
+    }
+    bucket.push(item);
+  }
+  flush();
+  if (!undated.length) return;
+  const section = el("div", { class: "day-row", id: "section-undated" });
+  const top = el("div", { class: "day-top" });
+  top.append(el("h2", { text: "No fixed date" }), el("span", { class: "quiet", text: String(undated.length) }));
+  section.append(top);
+  fragment.append(section);
+  for (const category of categoryOrder()) {
+    const group = undated.filter((item) => item.category === category);
+    if (!group.length) continue;
+    fragment.append(el("p", { class: "subhead", text: categoryLabel(category) }));
+    for (const item of group) fragment.append(renderCard(item, place.get(item.id)));
+  }
+}
+
+function appendCategoryGroups(fragment, rows, place) {
+  const sorted = ordered(rows);
+  for (const category of categoryOrder()) {
+    const group = sorted.filter((item) => item.category === category);
+    if (!group.length) continue;
+    const row = el("div", { class: "day-row", id: `cat-${category}` });
+    const top = el("div", { class: "day-top" });
+    top.append(el("h2", { text: categoryLabel(category) }), el("span", { class: "quiet", text: String(group.length) }));
+    row.append(top);
+    fragment.append(row);
+    for (const item of group) fragment.append(renderCard(item, place.get(item.id)));
+  }
+}
+
+function syncHeaderOffset() {
+  const top = document.querySelector(".top");
+  if (!top) return;
+  document.documentElement.style.setProperty("--header", `${top.offsetHeight + 8}px`);
 }
 
 function renderCalendar() {
@@ -507,19 +876,34 @@ function renderDropped() {
 
 function fillFilters() {
   const counts = new Map();
-  const seen = [];
-  for (const item of items) {
-    counts.set(item.category, (counts.get(item.category) || 0) + 1);
-    if (!seen.includes(item.category)) seen.push(item.category);
-  }
-  const category = document.getElementById("category");
-  category.replaceChildren(el("option", { value: "", text: `All (${items.length})` }));
-  for (const name of seen) {
-    category.append(el("option", { value: name, text: `${categoryLabel(name)} (${counts.get(name)})` }));
+  for (const item of items) counts.set(item.category, (counts.get(item.category) || 0) + 1);
+  const chips = document.getElementById("chips");
+  chips.replaceChildren(chipButton("", `All (${items.length})`));
+  for (const name of categoryOrder()) {
+    chips.append(chipButton(name, `${categoryLabel(name)} (${counts.get(name)})`));
   }
   const status = document.getElementById("status");
+  const current = status.value;
   status.replaceChildren();
   for (const [value, label] of STATUS_OPTIONS) status.append(el("option", { value, text: label }));
+  if (current) status.value = current;
+  paintSort();
+}
+
+function chipButton(value, label) {
+  const button = el("button", { type: "button", "data-category": value, text: label });
+  button.setAttribute("aria-pressed", value === categoryFilter ? "true" : "false");
+  return button;
+}
+
+function paintSort() {
+  document.getElementById("sort-date").setAttribute("aria-pressed", sortMode === "date" ? "true" : "false");
+  document.getElementById("sort-category").setAttribute("aria-pressed", sortMode === "category" ? "true" : "false");
+  const chips = document.getElementById("chips");
+  for (const button of chips.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", button.dataset.category === categoryFilter ? "true" : "false");
+  }
+  if (!categoryFilter) chips.scrollLeft = 0;
 }
 
 function updateChrome() {
@@ -672,12 +1056,51 @@ async function copyLog() {
   setTimeout(() => { button.textContent = "Copy to clipboard"; }, 1600);
 }
 
+function revealAndScroll(id) {
+  if (!document.getElementById(`item-${id}`)) {
+    categoryFilter = "";
+    document.getElementById("status").value = "";
+    paintSort();
+    renderList();
+  }
+  const target = document.getElementById(`item-${id}`);
+  if (!target) return;
+  target.classList.add("landed");
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.setTimeout(() => target.classList.remove("landed"), 1600);
+}
+
 function wire() {
-  document.getElementById("category").addEventListener("change", renderList);
   document.getElementById("status").addEventListener("change", renderList);
+  document.getElementById("sort-date").addEventListener("click", () => {
+    sortMode = "date";
+    paintSort();
+    persist();
+    renderList();
+  });
+  document.getElementById("sort-category").addEventListener("click", () => {
+    sortMode = "category";
+    paintSort();
+    persist();
+    renderList();
+  });
+  document.getElementById("chips").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-category]");
+    if (!button) return;
+    categoryFilter = button.dataset.category;
+    paintSort();
+    renderList();
+  });
+  window.addEventListener("resize", syncHeaderOffset);
 
   const list = document.getElementById("list");
   list.addEventListener("click", (event) => {
+    const jump = event.target.closest("a.jump");
+    if (jump) {
+      event.preventDefault();
+      revealAndScroll(jump.dataset.jump);
+      return;
+    }
     const choice = event.target.closest("button[data-choice]");
     if (choice) {
       const card = choice.closest("article[data-id]");
@@ -744,8 +1167,11 @@ function wire() {
 
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY) return;
-    hydrate(readStore());
+    const saved = readStore();
+    sortMode = saved.sort;
+    hydrate(saved.decisions);
     noteOpen.clear();
+    paintSort();
     renderList();
     updateChrome();
   });
@@ -773,7 +1199,10 @@ async function init() {
     dropped = leftOut;
     byId = new Map(items.map((item) => [item.id, item]));
     indexById = new Map(items.map((item, index) => [item.id, index]));
-    hydrate(readStore());
+    annotateItems();
+    const saved = readStore();
+    sortMode = saved.sort;
+    hydrate(saved.decisions);
     persist();
     fillFilters();
     renderCalendar();
