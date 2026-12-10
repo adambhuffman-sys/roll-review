@@ -121,6 +121,7 @@ let dropped = [];
 let decisions = {};
 let sortMode = "date";
 let categoryFilter = "";
+let wildcardFilter = false;
 const noteOpen = new Set();
 let byId = new Map();
 let indexById = new Map();
@@ -216,7 +217,15 @@ function costLine(item) {
 }
 
 function decisionOf(id) {
-  return decisions[id] || { choice: null, note: "", dates: [] };
+  return decisions[id] || { choice: null, note: "", dates: [], date_wildcard: false };
+}
+
+function canWildcard(item) {
+  return (item.dates || []).length >= 3;
+}
+
+function isWildcard(item) {
+  return canWildcard(item) && decisionOf(item.id).date_wildcard === true;
 }
 
 function tally() {
@@ -266,9 +275,20 @@ function summaryLine(totals) {
   return `Reviewed ${totals.reviewed} of ${totals.total} · Yes ${yes} (as-is ${totals.yes}, with feedback ${totals.feedback}) · No ${totals.no} · Undecided ${totals.undecided} · Budget ${moneyClause(totals)}`;
 }
 
+function wildcardYesItems() {
+  return items.filter((item) => {
+    const decision = decisionOf(item.id);
+    return isWildcard(item) && (decision.choice === "yes" || decision.choice === "feedback");
+  });
+}
+
 function formatItem(item, decision, noteLabel) {
   const lines = [`${item.id} | ${item.title}`];
-  for (const date of decision.dates || []) lines.push(`  dates: ${date}`);
+  if (decision.date_wildcard && canWildcard(item)) {
+    lines.push("  Dates: WILDCARD (decide later)");
+  } else {
+    for (const date of decision.dates || []) lines.push(`  dates: ${date}`);
+  }
   const note = (decision.note || "").trim();
   if (note) {
     note.split("\n").forEach((line, index) => {
@@ -281,6 +301,12 @@ function formatItem(item, decision, noteLabel) {
 function buildLog() {
   const totals = tally();
   const lines = ["ROLL REVIEW", summaryLine(totals), ""];
+  const wildcards = wildcardYesItems();
+  lines.push("Wildcard dates", "");
+  if (!wildcards.length) lines.push("(none)", "");
+  else {
+    for (const item of wildcards) lines.push(`${item.id} | ${item.title}`, "");
+  }
   const groups = [
     ["YES, AS IS", (decision) => decision.choice === "yes", "note"],
     ["YES, WITH FEEDBACK", (decision) => decision.choice === "feedback", "feedback"],
@@ -306,11 +332,12 @@ function exportDecisions() {
   for (const item of items) {
     const decision = decisions[item.id];
     if (!decision) continue;
-    if (!decision.choice && !(decision.note || "").trim() && decision.dates.length === 0) continue;
+    if (!decision.choice && !(decision.note || "").trim() && decision.dates.length === 0 && !decision.date_wildcard) continue;
     out[item.id] = {
       choice: decision.choice,
       note: decision.note || "",
       dates: decision.dates.slice(),
+      date_wildcard: decision.date_wildcard === true,
     };
   }
   return out;
@@ -334,6 +361,7 @@ function buildExportObject() {
       budget_cap: BUDGET_CAP,
       yes_unpriced: totals.unpriced,
       includes_estimates: totals.estimateCount > 0,
+      wildcard_dates: wildcardYesItems().map((item) => ({ id: item.id, title: item.title })),
     },
     decisions: exportDecisions(),
     log: buildLog(),
@@ -353,8 +381,9 @@ function normalize(id, raw) {
       if (raw.dates.includes(date)) dates.push(date);
     }
   }
-  if (!choice && !note && dates.length === 0) return null;
-  return { choice, note, dates };
+  const date_wildcard = raw.date_wildcard === true && (item.dates || []).length >= 3;
+  if (!choice && !note && dates.length === 0 && !date_wildcard) return null;
+  return { choice, note, dates, date_wildcard };
 }
 
 function readStore() {
@@ -390,14 +419,15 @@ function persist() {
 }
 
 function ensure(id) {
-  if (!decisions[id]) decisions[id] = { choice: null, note: "", dates: [] };
+  if (!decisions[id]) decisions[id] = { choice: null, note: "", dates: [], date_wildcard: false };
+  if (decisions[id].date_wildcard == null) decisions[id].date_wildcard = false;
   return decisions[id];
 }
 
 function cleanup(id) {
   const decision = decisions[id];
   if (!decision) return;
-  if (!decision.choice && !decision.note && decision.dates.length === 0) delete decisions[id];
+  if (!decision.choice && !decision.note && decision.dates.length === 0 && !decision.date_wildcard) delete decisions[id];
 }
 
 function cardSelector(id) {
@@ -604,6 +634,7 @@ function visibleItems() {
   const status = document.getElementById("status").value;
   return items.filter((item) => {
     if (categoryFilter && item.category !== categoryFilter) return false;
+    if (wildcardFilter && !isWildcard(item)) return false;
     const choice = decisionOf(item.id).choice || "";
     if (status === "undecided") return !choice;
     if (status) return choice === status;
@@ -652,17 +683,26 @@ function renderCard(item, place) {
   if (item.flexible) meta.append(el("span", { class: "tag", text: "Flexible" }));
   if (!item.source_verified) meta.append(el("span", { class: "tag unverified", text: "Unverified" }));
   if (decision.choice) meta.append(el("span", { class: "tag state", text: CHOICE_LABEL[decision.choice] }));
+  if (isWildcard(item)) meta.append(el("span", { class: "tag wildcard", text: "Wildcard" }));
   card.append(meta, el("h3", { text: item.title }), el("p", { class: "desc", text: item.description }));
 
   card.append(el("p", { class: "k", text: "Dates" }));
   if (!item.dates || !item.dates.length) {
     card.append(el("p", { class: "quiet body", text: "No fixed date." }));
   } else {
-    card.append(el("p", { class: "quiet body", text: "Check the dates you want." }));
-    const list = el("ul", { class: "dates" });
+    if (canWildcard(item)) {
+      const toggle = el("label", { class: "date wildcard-toggle" });
+      const box = el("input", { type: "checkbox", "data-wildcard": "true" });
+      box.checked = decision.date_wildcard === true;
+      toggle.append(box, el("span", { text: "Wildcard — pick a date later" }));
+      card.append(toggle);
+    }
+    card.append(el("p", { class: "quiet body", text: isWildcard(item) ? "Date checks are saved and ignored until Wildcard is off." : "Check the dates you want." }));
+    const list = el("ul", { class: isWildcard(item) ? "dates held" : "dates" });
     item.dates.forEach((date, dateIndex) => {
       const box = el("input", { type: "checkbox", "data-date-index": String(dateIndex) });
       box.checked = decision.dates.includes(date);
+      box.disabled = isWildcard(item);
       const label = el("label", { class: "date" }, box, el("span", { text: date }));
       list.append(el("li", null, label));
     });
@@ -778,7 +818,7 @@ function renderList() {
     else appendCategoryGroups(fragment, rows, place);
     list.replaceChildren(fragment);
   }
-  const filtered = Boolean(categoryFilter || document.getElementById("status").value);
+  const filtered = Boolean(categoryFilter || wildcardFilter || document.getElementById("status").value);
   document.getElementById("shown").textContent = filtered ? `Showing ${rows.length}` : `${rows.length} items`;
   syncHeaderOffset();
 }
@@ -904,6 +944,8 @@ function paintSort() {
     button.setAttribute("aria-pressed", button.dataset.category === categoryFilter ? "true" : "false");
   }
   if (!categoryFilter) chips.scrollLeft = 0;
+  const wildcardButton = document.getElementById("wildcard-filter");
+  if (wildcardButton) wildcardButton.setAttribute("aria-pressed", wildcardFilter ? "true" : "false");
 }
 
 function updateChrome() {
@@ -954,9 +996,19 @@ function onAddNote(id) {
   if (area) area.focus();
 }
 
+function onWildcard(id, on) {
+  const item = byId.get(id);
+  if (!item || !canWildcard(item)) return;
+  const decision = ensure(id);
+  decision.date_wildcard = on === true;
+  cleanup(id);
+  persist();
+  renderList();
+}
+
 function onDate(id, index, checked) {
   const item = byId.get(id);
-  if (!item || !item.dates || !item.dates[index]) return;
+  if (!item || !item.dates || !item.dates[index] || isWildcard(item)) return;
   const decision = ensure(id);
   const chosen = new Set(decision.dates);
   if (checked) chosen.add(item.dates[index]);
@@ -1059,6 +1111,7 @@ async function copyLog() {
 function revealAndScroll(id) {
   if (!document.getElementById(`item-${id}`)) {
     categoryFilter = "";
+    wildcardFilter = false;
     document.getElementById("status").value = "";
     paintSort();
     renderList();
@@ -1113,11 +1166,21 @@ function wire() {
       if (card) onAddNote(card.dataset.id);
     }
   });
+  document.getElementById("wildcard-filter").addEventListener("click", () => {
+    wildcardFilter = !wildcardFilter;
+    paintSort();
+    renderList();
+  });
   list.addEventListener("change", (event) => {
     const input = event.target;
-    if (!(input instanceof HTMLInputElement) || !input.matches("input[data-date-index]")) return;
+    if (!(input instanceof HTMLInputElement)) return;
     const card = input.closest("article[data-id]");
     if (!card) return;
+    if (input.matches("input[data-wildcard]")) {
+      onWildcard(card.dataset.id, input.checked);
+      return;
+    }
+    if (!input.matches("input[data-date-index]")) return;
     onDate(card.dataset.id, Number(input.dataset.dateIndex), input.checked);
   });
   list.addEventListener("input", (event) => {
